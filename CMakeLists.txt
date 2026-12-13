@@ -27,7 +27,7 @@ add_library(monocypher STATIC "${monocypher_SOURCE_DIR}/src/monocypher.c" "${mon
 target_include_directories(monocypher PUBLIC "${monocypher_SOURCE_DIR}/src" "${monocypher_SOURCE_DIR}/src/optional")
 set_target_properties(monocypher PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-set(SWELL_FORMATS Standalone VST3)
+set(SWELL_FORMATS VST3)
 option(SWELL_COPY_AFTER_BUILD "Copy plug-ins into the user audio folders" ${APPLE})
 if(APPLE)
     list(APPEND SWELL_FORMATS AU)
