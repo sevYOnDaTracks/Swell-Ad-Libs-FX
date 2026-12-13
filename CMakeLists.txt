@@ -20,7 +20,7 @@ FetchContent_Declare(JUCE
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
 
-set(SWELL_FORMATS Standalone VST3)
+set(SWELL_FORMATS VST3)
 option(SWELL_COPY_AFTER_BUILD "Copy plug-ins into the user audio folders" ${APPLE})
 if(APPLE)
     list(APPEND SWELL_FORMATS AU)
