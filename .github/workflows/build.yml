@@ -26,13 +26,12 @@ jobs:
           cd build/SwellAdLibFX_artefacts/Release
           ditto -c -k --keepParent VST3 ../../../package/Swell-Adlib-macOS-VST3.zip
           ditto -c -k --keepParent AU ../../../package/Swell-Adlib-macOS-AU.zip
-          ditto -c -k --keepParent Standalone ../../../package/Swell-Adlib-macOS-Standalone.zip
       - name: Package Windows binaries
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path package -Force
-          Compress-Archive -Path 'build/SwellAdLibFX_artefacts/Release/VST3/*.vst3', 'build/SwellAdLibFX_artefacts/Release/Standalone/*.exe' -DestinationPath 'package/Swell-Adlib-Windows.zip'
+          Compress-Archive -Path 'build/SwellAdLibFX_artefacts/Release/VST3/*.vst3' -DestinationPath 'package/Swell-Adlib-Windows.zip'
       - uses: actions/upload-artifact@v4
         with:
           name: Swell-Adlib-${{ runner.os }}
