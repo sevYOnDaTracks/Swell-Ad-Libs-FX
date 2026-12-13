@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "")
 
-project(SwellAdLibFX VERSION 1.1.1)
+project(SwellAdLibFX VERSION 1.2.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -91,4 +91,13 @@ if(SWELL_BUILD_TESTS)
     target_include_directories(SwellAdLibChecks PRIVATE Source $<TARGET_PROPERTY:SwellAdLibFX,INCLUDE_DIRECTORIES>)
     target_compile_definitions(SwellAdLibChecks PRIVATE $<TARGET_PROPERTY:SwellAdLibFX,COMPILE_DEFINITIONS>)
     add_test(NAME AdLibAudioChecks COMMAND SwellAdLibChecks)
+    if(MSVC)
+        target_compile_options(SwellAdLibChecks PRIVATE /utf-8)
+    endif()
+endif()
+
+# Windows : textes UTF-8 (anglais, français, espagnol) dans les sources.
+if(MSVC)
+    target_compile_options(SwellAdLibFX PRIVATE /utf-8)
+    target_compile_options(SwellAdLibRender PRIVATE /utf-8)
 endif()
