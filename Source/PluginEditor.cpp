@@ -9,37 +9,73 @@ namespace
 constexpr int mainWidth = 800, mainHeight = 390;
 const Colour accents[]{Colour (0xff91b9e1), Colour (0xffbda5e2), Colour (0xffe9ae7d), Colour (0xff8cc7bd)};
 constexpr int quickStart = 5;
-const EffectSpec groups[]{
-    {"Macros voix",
-     nullptr,
-     nullptr,
-     {{{"Espace", "space"}, {"Saturation", "dirt"}, {"Pitch", "pitch"}, {"Largeur", "width"}}}},
-    {"Filtre",
-     "clean_on",
-     "clean_mode",
-     {{{"Coupe-bas", "clean_low"}, {"Coupe-haut", "clean_high"}, {"De-esser", "clean_deess"}, {}}}},
-    {"Compression",
-     "punch_on",
-     "punch_mode",
-     {{{"Intensité", "punch_amount"}, {"Attaque", "punch_attack"}, {"Gain", "punch_makeup"}, {}}}},
-    {"Pitch", "pitch_on", nullptr, {{{"Demi-tons", "pitch"}, {"Accord fin", "pitch_fine"}, {"Mix", "pitch_mix"}, {}}}},
-    {"Couleur", "color_on", "color_mode", {{{"Drive", "dirt"}, {"Tonalité", "color_tone"}, {"Mix", "color_mix"}, {}}}},
-    {"Modulation", "mod_on", "mod_mode", {{{"Profondeur", "mod_depth"}, {"Vitesse", "mod_rate"}, {"Mix", "mod_mix"}, {}}}},
-    {"Flange",
-     "flange_on",
-     "flange_mode",
-     {{{"Profondeur", "flange_depth"},
-       {"Vitesse", "flange_rate"},
-       {"Feedback", "flange_feedback"},
-       {"Mix", "flange_mix"}}}},
-    {"Delay",
-     "delay_on",
-     "delay_mode",
-     {{{"Feedback", "delay_feedback"}, {"Tonalité", "delay_tone"}, {"Mix", "delay_mix"}, {"Ducking", "delay_duck"}}}},
-    {"Reverb",
-     "reverb_on",
-     "reverb_mode",
-     {{{"Taille", "reverb_size"}, {"Pré-delay", "reverb_predelay"}, {"Mix", "reverb_mix"}, {"Ducking", "reverb_duck"}}}}};
+// Textes traduits : construits à la première ouverture de l'éditeur (langue choisie dans l'app Swell Audio).
+const std::vector<EffectSpec>& groups()
+{
+    using swell::tr;
+    static const std::vector<EffectSpec> list{
+        {tr ("Vocal macros", "Macros voix", "Macros de voz"),
+         nullptr,
+         nullptr,
+         {{{tr ("Space", "Espace", "Espacio"), "space"},
+           {tr ("Saturation", "Saturation", "Saturación"), "dirt"},
+           {"Pitch", "pitch"},
+           {tr ("Width", "Largeur", "Anchura"), "width"}}}},
+        {tr ("Filter", "Filtre", "Filtro"),
+         "clean_on",
+         "clean_mode",
+         {{{tr ("Low cut", "Coupe-bas", "Corte graves"), "clean_low"},
+           {tr ("High cut", "Coupe-haut", "Corte agudos"), "clean_high"},
+           {"De-esser", "clean_deess"},
+           {}}}},
+        {tr ("Compression", "Compression", "Compresión"),
+         "punch_on",
+         "punch_mode",
+         {{{tr ("Amount", "Intensité", "Intensidad"), "punch_amount"},
+           {tr ("Attack", "Attaque", "Ataque"), "punch_attack"},
+           {tr ("Gain", "Gain", "Ganancia"), "punch_makeup"},
+           {}}}},
+        {"Pitch",
+         "pitch_on",
+         nullptr,
+         {{{tr ("Semitones", "Demi-tons", "Semitonos"), "pitch"},
+           {tr ("Fine tune", "Accord fin", "Afinación fina"), "pitch_fine"},
+           {"Mix", "pitch_mix"},
+           {}}}},
+        {tr ("Color", "Couleur", "Color"),
+         "color_on",
+         "color_mode",
+         {{{"Drive", "dirt"}, {tr ("Tone", "Tonalité", "Tono"), "color_tone"}, {"Mix", "color_mix"}, {}}}},
+        {tr ("Modulation", "Modulation", "Modulación"),
+         "mod_on",
+         "mod_mode",
+         {{{tr ("Depth", "Profondeur", "Profundidad"), "mod_depth"},
+           {tr ("Rate", "Vitesse", "Velocidad"), "mod_rate"},
+           {"Mix", "mod_mix"},
+           {}}}},
+        {"Flange",
+         "flange_on",
+         "flange_mode",
+         {{{tr ("Depth", "Profondeur", "Profundidad"), "flange_depth"},
+           {tr ("Rate", "Vitesse", "Velocidad"), "flange_rate"},
+           {"Feedback", "flange_feedback"},
+           {"Mix", "flange_mix"}}}},
+        {"Delay",
+         "delay_on",
+         "delay_mode",
+         {{{"Feedback", "delay_feedback"},
+           {tr ("Tone", "Tonalité", "Tono"), "delay_tone"},
+           {"Mix", "delay_mix"},
+           {"Ducking", "delay_duck"}}}},
+        {"Reverb",
+         "reverb_on",
+         "reverb_mode",
+         {{{tr ("Size", "Taille", "Tamaño"), "reverb_size"},
+           {tr ("Pre-delay", "Pré-delay", "Pre-delay"), "reverb_predelay"},
+           {"Mix", "reverb_mix"},
+           {"Ducking", "reverb_duck"}}}}};
+    return list;
+}
 const char* const quickMix[]{"mod_mix", "flange_mix", "delay_mix", "reverb_mix"};
 
 float value (SwellAdLibProcessor& proc, const char* id)
@@ -59,7 +95,7 @@ void setValue (SwellAdLibProcessor& proc, const char* id, float real)
 
 void enableEffect (SwellAdLibProcessor& proc, int index)
 {
-    if (const char* id = groups[index].power; id && value (proc, id) < 0.5f)
+    if (const char* id = groups()[index].power; id && value (proc, id) < 0.5f)
         setValue (proc, id, 1);
     // Delay and reverb also share the original SPACE master.
     if ((index == 7 || index == 8) && value (proc, "space") == 0.0f)
@@ -102,7 +138,7 @@ ParameterKnob::ParameterKnob (SwellAdLibProcessor& p) : proc (p)
 void ParameterKnob::bind (const ControlSpec& spec, Colour colour, std::function<void()> enable)
 {
     attachment.reset();
-    label = String::fromUTF8 (spec.name);
+    label = spec.name;
     ink = colour;
     dial.setName (label.isNotEmpty() ? label : proc.apvts.getParameter (spec.parameter)->getName (60));
     dial.setTooltip (dial.getName());
@@ -132,12 +168,12 @@ void ParameterKnob::paint (Graphics& g)
 
 EffectStrip::EffectStrip (SwellAdLibProcessor& p, int effect) : proc (p), index (effect), amount (p)
 {
-    const auto& spec = groups[index];
+    const auto& spec = groups()[index];
     power.setName (String (spec.name) + " On/Off");
     power.onClick = [this]
     {
-        if (value (proc, groups[index].power) > 0.5f)
-            setValue (proc, groups[index].power, 0);
+        if (value (proc, groups()[index].power) > 0.5f)
+            setValue (proc, groups()[index].power, 0);
         else
             enableEffect (proc, index);
         refresh();
@@ -146,7 +182,7 @@ EffectStrip::EffectStrip (SwellAdLibProcessor& p, int effect) : proc (p), index 
     mode.setName (String (spec.name) + " Mode");
     mode.onChange = [this]
     {
-        setValue (proc, groups[index].mode, (float)mode.getSelectedItemIndex());
+        setValue (proc, groups()[index].mode, (float)mode.getSelectedItemIndex());
         enableEffect (proc, index);
         refresh();
     };
@@ -159,7 +195,7 @@ EffectStrip::EffectStrip (SwellAdLibProcessor& p, int effect) : proc (p), index 
 
 void EffectStrip::refresh()
 {
-    bool on = value (proc, groups[index].power) > 0.5f;
+    bool on = value (proc, groups()[index].power) > 0.5f;
     if (on != active)
     {
         active = on;
@@ -167,7 +203,7 @@ void EffectStrip::refresh()
     }
     amount.setAlpha (on ? 1.0f : 0.65f);
     refreshPower (power, on);
-    mode.setSelectedId (1 + roundToInt (value (proc, groups[index].mode)), dontSendNotification);
+    mode.setSelectedId (1 + roundToInt (value (proc, groups()[index].mode)), dontSendNotification);
 }
 
 void EffectStrip::resized()
@@ -186,19 +222,19 @@ void EffectStrip::paint (Graphics& g)
     g.drawRoundedRectangle (r, 8, 1);
     g.setColour (active ? accents[index - quickStart] : dim);
     g.setFont (swellFont (15.0f, true));
-    g.drawText (groups[index].name, 11, 10, getWidth() - 65, 23, Justification::centredLeft);
+    g.drawText (groups()[index].name, 11, 10, getWidth() - 65, 23, Justification::centredLeft);
 }
 
 DetailView::DetailView (SwellAdLibProcessor& p) : proc (p)
 {
-    for (int i = 0; i < (int)std::size (groups); ++i)
-        group.addItem (String::fromUTF8 (groups[i].name), i + 1);
-    group.setName ("Section");
+    for (int i = 0; i < (int)groups().size(); ++i)
+        group.addItem (groups()[i].name, i + 1);
+    group.setName (swell::tr ("Section", "Section", "Sección"));
     group.onChange = [this] { select (group.getSelectedItemIndex()); };
     mode.onChange = [this]
     {
-        if (groups[selected].mode)
-            setValue (proc, groups[selected].mode, (float)mode.getSelectedItemIndex());
+        if (groups()[selected].mode)
+            setValue (proc, groups()[selected].mode, (float)mode.getSelectedItemIndex());
         else if (selected == 3 && mode.getSelectedId() <= 4)
         {
             constexpr int steps[]{-12, -7, 7, 12};
@@ -208,7 +244,7 @@ DetailView::DetailView (SwellAdLibProcessor& p) : proc (p)
     };
     power.onClick = [this]
     {
-        const char* id = groups[selected].power;
+        const char* id = groups()[selected].power;
         if (!id)
             return;
         if (value (proc, id) > 0.5f)
@@ -227,14 +263,14 @@ DetailView::DetailView (SwellAdLibProcessor& p) : proc (p)
 
 void DetailView::select (int index)
 {
-    if (!isPositiveAndBelow (index, (int)std::size (groups)))
+    if (!isPositiveAndBelow (index, (int)groups().size()))
         return;
     selected = index;
     group.setSelectedId (index + 1, dontSendNotification);
-    const auto& spec = groups[index];
+    const auto& spec = groups()[index];
     setModes (mode, proc, spec.mode);
     if (index == 3)
-        mode.addItemList ({"-12 st", "-7 st", "+7 st", "+12 st", "Libre"}, 1);
+        mode.addItemList ({"-12 st", "-7 st", "+7 st", "+12 st", swell::tr ("Free", "Libre", "Libre")}, 1);
     mode.setVisible (spec.mode != nullptr || index == 3);
     power.setVisible (spec.power != nullptr);
     for (int i = 0; i < knobs.size(); ++i)
@@ -262,7 +298,7 @@ void DetailView::select (int index)
 
 void DetailView::refresh()
 {
-    const auto& spec = groups[selected];
+    const auto& spec = groups()[selected];
     if (spec.mode)
         mode.setSelectedId (1 + roundToInt (value (proc, spec.mode)), dontSendNotification);
     else if (selected == 3)
@@ -331,23 +367,25 @@ SwellAdLibEditor::SwellAdLibEditor (SwellAdLibProcessor& p) : AudioProcessorEdit
     };
     previous.onClick = [step] { step (-1); };
     next.onClick = [step] { step (1); };
-    previous.setTooltip ("Preset précédent");
-    next.setTooltip ("Preset suivant");
+    previous.setTooltip (swell::tr ("Previous preset", "Preset précédent", "Preset anterior"));
+    next.setTooltip (swell::tr ("Next preset", "Preset suivant", "Preset siguiente"));
     compare.onClick = [this]
     {
         proc.toggleAB();
         refresh();
     };
-    compare.setTooltip ("Comparer deux réglages");
+    compare.setTooltip (swell::tr ("Compare two settings", "Comparer deux réglages", "Comparar dos ajustes"));
     bypass.onClick = [this]
     {
         setValue (proc, "bypass", value (proc, "bypass") < 0.5f ? 1.0f : 0.0f);
         refresh();
     };
-    zoom.setTooltip ("Taille de la fenêtre");
+    zoom.setTooltip (swell::tr ("Window size", "Taille de la fenêtre", "Tamaño de la ventana"));
     zoom.onClick = [this] { zoomMenu(); };
     detailsButton.onClick = [this] { showDetails (!detailsShown); };
-    throwButton.setTooltip ("Répéter seulement la dernière syllabe, au tempo du projet");
+    throwButton.setTooltip (swell::tr ("Repeat only the last syllable, in time with the project",
+                                       "Répéter seulement la dernière syllabe, au tempo du projet",
+                                       "Repetir solo la última sílaba, al tempo del proyecto"));
     throwButton.onClick = [this]
     {
         const bool turnOn = value (proc, "throw") < 0.5f;
@@ -369,8 +407,8 @@ SwellAdLibEditor::SwellAdLibEditor (SwellAdLibProcessor& p) : AudioProcessorEdit
         s->onValueChange = [this] { repaint (175, 320, 425, 65); };
         addAndMakeVisible (*s);
     }
-    mix.setName ("Mix global");
-    gain.setName ("Gain de sortie");
+    mix.setName (swell::tr ("Global mix", "Mix global", "Mezcla global"));
+    gain.setName (swell::tr ("Output gain", "Gain de sortie", "Ganancia de salida"));
     mixAttachment = std::make_unique<SliderAttachment> (proc.apvts, "out_mix", mix);
     gainAttachment = std::make_unique<SliderAttachment> (proc.apvts, "out_gain", gain);
     showDetails (false);
@@ -391,7 +429,7 @@ void SwellAdLibEditor::showDetails (bool show)
     for (auto* strip : strips)
         strip->setVisible (!show);
     detail.setVisible (show);
-    detailsButton.setButtonText (show ? String::fromUTF8 ("← Effets") : String::fromUTF8 ("Réglages"));
+    detailsButton.setButtonText (show ? swell::tr ("← Effects", "← Effets", "← Efectos") : swell::tr ("Settings", "Réglages", "Ajustes"));
     detailsButton.setToggleState (show, dontSendNotification);
     repaint();
 }
@@ -476,13 +514,14 @@ void SwellAdLibEditor::paint (Graphics& g)
 
     g.setFont (swellFont (18, true));
     g.setColour (text);
-    g.drawText (detailsShown ? String::fromUTF8 ("Réglages") : String ("Effets"), 24, 73, 112, 30,
+    g.drawText (detailsShown ? swell::tr ("Settings", "Réglages", "Ajustes") : swell::tr ("Effects", "Effets", "Efectos"), 24, 73, 112, 30,
                 Justification::centredLeft);
     if (isPositiveAndBelow (shownPreset, (int)Presets::all().size()))
     {
         g.setFont (swellFont (12.0f));
         g.setColour (dim);
-        g.drawFittedText (String::fromUTF8 (Presets::all()[(size_t)shownPreset].description), 135, 75, 525, 27,
+        const auto& d = Presets::all()[(size_t)shownPreset].description;
+        g.drawFittedText (swell::tr (d[0], d[1], d[2]), 135, 75, 525, 27,
                           Justification::centredLeft, 2);
     }
     g.setColour (border);
@@ -493,7 +532,7 @@ void SwellAdLibEditor::paint (Graphics& g)
     g.setFont (swellFont (12.0f, true));
     g.drawText (mix.getTextFromValue (mix.getValue()), 225, 327, 108, 18, Justification::centredRight);
     g.drawText (gain.getTextFromValue (gain.getValue()), 433, 327, 104, 18, Justification::centredRight);
-    caption (g, "SORTIE", {627, 322, 75, 18});
+    caption (g, swell::tr ("OUTPUT", "SORTIE", "SALIDA"), {627, 322, 75, 18});
     for (int ch = 0; ch < 2; ++ch)
     {
         Rectangle<float> bar (627.0f, 343.0f + 9.0f * ch, 149.0f, 5.0f);

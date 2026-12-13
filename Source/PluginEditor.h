@@ -3,17 +3,18 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "SwellLookAndFeel.h"
+#include "SwellLang.h"
 
 using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
 
 struct ControlSpec
 {
-    const char* name;
-    const char* parameter;
+    juce::String name;
+    const char* parameter = nullptr;
 };
 struct EffectSpec
 {
-    const char* name;
+    juce::String name;
     const char* power;
     const char* mode;
     std::array<ControlSpec, 4> controls;
